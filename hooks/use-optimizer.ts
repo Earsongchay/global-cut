@@ -16,7 +16,7 @@ export type OptimizerState = {
 
 /** Everything the solver reads; prices are left out so editing them doesn't mark the result stale. */
 const layoutKey = (p: Project) =>
-  JSON.stringify({ stock: p.stock.map((s) => ({ ...s, price: undefined })), pieces: p.pieces, settings: p.settings })
+  JSON.stringify({ stock: p.stock.map((s) => ({ ...s, price: undefined })), pieces: p.pieces, groups: p.groups, settings: p.settings })
 
 export function useOptimizer(project: Project, timeBudgetMs = 2000): OptimizerState {
   const [solution, setSolution] = useState<Solution | null>(null)

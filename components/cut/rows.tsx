@@ -2,11 +2,13 @@
 
 import { ArrowLeftRight, Copy, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Input } from "@/components/ui/input"
 import { useT } from "@/lib/i18n/provider"
 import { cn } from "@/lib/utils"
 
 const cell =
-  "h-8 w-full min-w-0 border-0 border-r border-b bg-transparent px-2 text-base sm:text-sm tabular-nums outline-none focus:bg-sky-50 focus:ring-1 focus:ring-inset focus:ring-ring"
+  "rounded-none border-0 border-r border-b px-2 tabular-nums focus-visible:bg-accent focus-visible:ring-1 focus-visible:ring-inset"
 
 export function Cell({
   value,
@@ -20,7 +22,7 @@ export function Cell({
   text?: boolean
 }) {
   return (
-    <input
+    <Input
       aria-label={label}
       type={text ? "text" : "number"}
       inputMode={text ? undefined : "decimal"}
@@ -65,12 +67,10 @@ export function RowTools({
   const btn = "size-8 sm:size-6"
   return (
     <div className={cn("flex items-center gap-0.5 border-b px-1", toolsClassName)}>
-      <input
-        type="checkbox"
+      <Checkbox
         aria-label={t("include", { name })}
         checked={enabled}
-        onChange={(e) => onEnabled(e.target.checked)}
-        className="size-4 accent-green-600"
+        onCheckedChange={(v) => onEnabled(v)}
       />
       {onSwap && (
         <Button size="icon" variant="ghost" className={btn} aria-label={t("swap", { name })} onClick={onSwap}>

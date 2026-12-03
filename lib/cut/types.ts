@@ -25,6 +25,16 @@ export type Piece = {
   qty: number
   enabled: boolean
   rotatable: boolean
+  /** Group this panel belongs to; ungrouped when missing. */
+  groupId?: string
+}
+
+/** A named set of panels built `qty` times, e.g. "Fish tank" × 5. */
+export type Group = {
+  id: string
+  name: string
+  qty: number
+  enabled: boolean
 }
 
 export type Settings = {
@@ -47,6 +57,7 @@ export type Project = {
   version: 1
   stock: StockSheet[]
   pieces: Piece[]
+  groups?: Group[]
   settings: Settings
   pricing?: Pricing
 }

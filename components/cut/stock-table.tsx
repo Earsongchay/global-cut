@@ -2,6 +2,9 @@
 
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { newStock } from "@/lib/cut/storage"
 import type { StockSheet } from "@/lib/cut/types"
 import { useUnit } from "@/lib/cut/unit-provider"
@@ -40,7 +43,7 @@ export function StockTable({
               onEnabled={(enabled) => update(s.id, { enabled })}
               onRemove={() => onChange(stock.filter((x) => x.id !== s.id))}
             />
-            <label className="col-span-full flex items-center justify-between gap-2 border-b border-r px-2 py-1 text-xs text-muted-foreground">
+            <Label className="col-span-full justify-between gap-2 border-b border-r px-2 py-1 text-xs font-normal text-muted-foreground">
               {t("pricePerSheet")}
               <NumberField
                 label={t("sheetPrice", { n: i + 1 })}
@@ -48,25 +51,25 @@ export function StockTable({
                 onChange={(price) => update(s.id, { price })}
                 className="w-28 text-foreground"
               />
-            </label>
-            <details className="col-span-full border-b border-r px-2 py-1 text-xs text-muted-foreground">
-              <summary className="cursor-pointer">{t("edgeTrim", { unit: unitName })}</summary>
-              <div className="mt-1 grid grid-cols-2 gap-1 sm:grid-cols-4">
+            </Label>
+            <Collapsible className="col-span-full border-b border-r px-2 py-1 text-xs text-muted-foreground">
+              <CollapsibleTrigger className="cursor-pointer">{t("edgeTrim", { unit: unitName })}</CollapsibleTrigger>
+              <CollapsibleContent className="mt-1 grid grid-cols-2 gap-1 sm:grid-cols-4">
                 {(["left", "right", "top", "bottom"] as const).map((k) => (
-                  <label key={k} className="flex flex-col gap-0.5">
+                  <Label key={k} className="flex-col items-start gap-0.5 text-xs font-normal">
                     {t(TRIM_KEYS[k])}
-                    <input
+                    <Input
                       type="number"
                       min={0}
                       aria-label={t("sheetTrim", { n: i + 1, side: t(TRIM_KEYS[k]) })}
                       value={toDisplay(s.trim[k])}
                       onChange={(e) => trim(s, k, e.target.value)}
-                      className="h-8 rounded border bg-background px-1 text-base sm:h-7 sm:text-sm text-foreground"
+                      className="px-1 text-foreground"
                     />
-                  </label>
+                  </Label>
                 ))}
-              </div>
-            </details>
+              </CollapsibleContent>
+            </Collapsible>
           </div>
         ))}
       </div>

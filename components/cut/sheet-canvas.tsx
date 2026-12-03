@@ -3,6 +3,9 @@
 import { Maximize, Palette, Ruler, Scissors, Tag, ZoomIn, ZoomOut } from "lucide-react"
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
+import { Toggle } from "@/components/ui/toggle"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { SheetResult } from "@/lib/cut/types"
 import { useUnit } from "@/lib/cut/unit-provider"
 import { useT } from "@/lib/i18n/provider"
@@ -27,33 +30,34 @@ export function CanvasToolbar({
   onChange: (v: ViewOptions) => void
 }) {
   const { t } = useT()
-  const tool = (
-    label: string,
-    icon: ReactNode,
-    onClick: () => void,
-    pressed?: boolean
-  ) => (
-    <Button
-      size="icon"
-      variant={pressed ? "secondary" : "ghost"}
-      aria-label={label}
-      title={label}
-      aria-pressed={pressed}
-      onClick={onClick}
-    >
-      {icon}
-    </Button>
+  const tool = (label: string, icon: ReactNode, onClick: () => void) => (
+    <Tooltip>
+      <TooltipTrigger render={<Button size="icon" variant="ghost" aria-label={label} onClick={onClick} />}>
+        {icon}
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  )
+  const toggle = (label: string, icon: ReactNode, pressed: boolean, onPressedChange: (v: boolean) => void) => (
+    <Tooltip>
+      <TooltipTrigger
+        render={<Toggle aria-label={label} pressed={pressed} onPressedChange={onPressedChange} className="size-8 data-[pressed]:bg-secondary" />}
+      >
+        {icon}
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   )
   return (
     <div role="toolbar" aria-label={t("canvasTools")} className="flex flex-wrap items-center gap-1 border-b px-2 py-1 print:hidden">
       {tool(t("zoomIn"), <ZoomIn />, () => onChange({ ...view, zoom: Math.min(6, view.zoom * 1.25) }))}
       {tool(t("zoomOut"), <ZoomOut />, () => onChange({ ...view, zoom: Math.max(0.4, view.zoom / 1.25) }))}
       {tool(t("fit"), <Maximize />, () => onChange({ ...view, zoom: 1 }))}
-      <span className="mx-1 h-5 w-px bg-border" />
-      {tool(t("showLabels"), <Tag />, () => onChange({ ...view, labels: !view.labels }), view.labels)}
-      {tool(t("showDims"), <Ruler />, () => onChange({ ...view, dims: !view.dims }), view.dims)}
-      {tool(t("colourPanels"), <Palette />, () => onChange({ ...view, colors: !view.colors }), view.colors)}
-      {tool(t("showCuts"), <Scissors />, () => onChange({ ...view, cuts: !view.cuts }), view.cuts)}
+      <Separator orientation="vertical" className="mx-1 h-5" />
+      {toggle(t("showLabels"), <Tag />, view.labels, (labels) => onChange({ ...view, labels }))}
+      {toggle(t("showDims"), <Ruler />, view.dims, (dims) => onChange({ ...view, dims }))}
+      {toggle(t("colourPanels"), <Palette />, view.colors, (colors) => onChange({ ...view, colors }))}
+      {toggle(t("showCuts"), <Scissors />, view.cuts, (cuts) => onChange({ ...view, cuts }))}
       <span className="ml-2 text-xs text-muted-foreground tabular-nums">{Math.round(view.zoom * 100)}%</span>
     </div>
   )

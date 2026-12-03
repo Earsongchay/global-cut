@@ -1,12 +1,14 @@
 "use client"
 
 import { Play, Scissors } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cutRows } from "@/lib/cut/sequence"
 import type { SheetResult } from "@/lib/cut/types"
 import { useUnit } from "@/lib/cut/unit-provider"
 import { useT } from "@/lib/i18n/provider"
-import { Card } from "./summary-card"
+import { PanelCard } from "./summary-card"
 
 export function CutSequenceCard({
   sheet,
@@ -25,16 +27,16 @@ export function CutSequenceCard({
   const { fmt, unitName } = useUnit()
   const rows = sheet ? cutRows(sheet, kerf, t("surplus"), fmt, unitName) : []
   return (
-    <Card title={t("cutSequence")} icon={<Scissors className="size-4" />}>
+    <PanelCard title={t("cutSequence")} icon={<Scissors className="size-4" />}>
       <div className="flex flex-wrap items-center justify-between gap-2 p-3">
         <div>
           <p className="text-xs font-semibold text-sky-700">{t("guidedCutting")}</p>
           <p className="text-sm font-medium">
-            {t("cutsCount", { n: rows.length })} <span className="font-normal text-muted-foreground">· {t(sheetCount === 1 ? "sheetsOne" : "sheetsMany", { n: sheetCount })}</span>
+            {t("cutsCount", { n: rows.length })} <Badge variant="secondary" className="ml-1">{t(sheetCount === 1 ? "sheetsOne" : "sheetsMany", { n: sheetCount })}</Badge>
           </p>
         </div>
         {step === null ? (
-          <Button className="bg-indigo-600 text-white hover:bg-indigo-700" disabled={rows.length === 0} onClick={() => onStep(0)}>
+          <Button disabled={rows.length === 0} onClick={() => onStep(0)}>
             <Play /> {t("start")}
           </Button>
         ) : (
@@ -49,30 +51,31 @@ export function CutSequenceCard({
         <p className="px-3 pb-3 text-sm text-muted-foreground">{sheet ? t("noCuts") : t("noResult")}</p>
       ) : (
         <div className="max-h-80 overflow-auto px-3 pb-3 text-xs">
-          <table className="w-full border-collapse">
-            <thead>
-              <tr className="border-b text-left font-semibold">
-                <th className="py-1 pr-2">#</th><th className="pr-2">{t("colPanel")}</th><th className="pr-2">{t("colCut")}</th><th>{t("colResult")}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="text-xs">
+            <TableHeader>
+              <TableRow>
+                <TableHead>#</TableHead><TableHead>{t("colPanel")}</TableHead><TableHead>{t("colCut")}</TableHead><TableHead>{t("colResult")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((r) => (
-                <tr
+                <TableRow
                   key={r.index}
                   onClick={() => onStep(r.index)}
                   aria-current={step === r.index}
-                  className={`cursor-pointer align-top tabular-nums ${step === r.index ? "bg-red-100 font-medium" : r.index % 2 ? "" : "bg-muted/50"}`}
+                  data-state={step === r.index ? "selected" : undefined}
+                  className="cursor-pointer align-top tabular-nums"
                 >
-                  <td className="py-1 pr-2">{r.index + 1}</td>
-                  <td className="pr-2">{r.panel}</td>
-                  <td className="pr-2">{r.cut}</td>
-                  <td>{r.results.join("  \\  ")}</td>
-                </tr>
+                  <TableCell className="whitespace-normal">{r.index + 1}</TableCell>
+                  <TableCell className="whitespace-normal">{r.panel}</TableCell>
+                  <TableCell className="whitespace-normal">{r.cut}</TableCell>
+                  <TableCell className="whitespace-normal">{r.results.join("  \\  ")}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
-    </Card>
+    </PanelCard>
   )
 }

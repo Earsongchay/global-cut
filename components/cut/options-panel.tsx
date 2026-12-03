@@ -1,5 +1,8 @@
 "use client"
 
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Switch as SwitchUI } from "@/components/ui/switch"
 import { defaultPricing } from "@/lib/cut/cost"
 import type { Pricing, Settings } from "@/lib/cut/types"
 import { useUnit } from "@/lib/cut/unit-provider"
@@ -15,16 +18,10 @@ export function Switch({
   label: string
 }) {
   return (
-    <label className="flex items-center justify-between gap-3 text-sm">
+    <Label className="justify-between gap-3 text-sm font-normal">
       {label}
-      <input
-        type="checkbox"
-        role="switch"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="h-5 w-9 cursor-pointer appearance-none rounded-full bg-slate-300 transition-colors checked:bg-green-600 relative before:absolute before:top-0.5 before:left-0.5 before:size-4 before:rounded-full before:bg-white before:transition-transform checked:before:translate-x-4"
-      />
-    </label>
+      <SwitchUI checked={checked} onCheckedChange={onChange} />
+    </Label>
   )
 }
 
@@ -41,21 +38,21 @@ export function OptionsPanel({
 }) {
   const { t } = useT()
   const { unitName, toDisplay, fromDisplay } = useUnit()
-  const field = "h-8 w-24 rounded border bg-background px-2 text-right text-base tabular-nums sm:text-sm"
+  const field = "w-24 text-right tabular-nums"
   const numeric = (v: string) => (v === "" ? NaN : Number(v))
   return (
     <div className="flex flex-col gap-3 p-3">
-      <label className="flex items-center justify-between gap-3 text-sm">
+      <Label className="justify-between gap-3 text-sm font-normal">
         {t("kerf", { unit: unitName })}
-        <input
+        <Input
           type="number"
           min={0}
           aria-label={t("kerfAria")}
           value={Number.isFinite(settings.kerf) ? toDisplay(settings.kerf) : ""}
           onChange={(e) => onChange({ ...settings, kerf: fromDisplay(numeric(e.target.value)) })}
-          className="h-8 w-20 rounded border bg-background px-2 text-right text-base tabular-nums sm:text-sm"
+          className="w-20 text-right tabular-nums"
         />
-      </label>
+      </Label>
       <Switch
         label={t("allowRotation")}
         checked={settings.allowRotation}
@@ -64,9 +61,9 @@ export function OptionsPanel({
       <fieldset className="flex flex-col gap-3 border-t pt-3">
         <legend className="sr-only">{t("pricing")}</legend>
         <p className="text-xs font-semibold text-muted-foreground">{t("pricing")}</p>
-        <label className="flex items-center justify-between gap-3 text-sm">
+        <Label className="justify-between gap-3 text-sm font-normal">
           {t("currency")}
-          <input
+          <Input
             type="text"
             maxLength={4}
             aria-label={t("currency")}
@@ -74,10 +71,10 @@ export function OptionsPanel({
             onChange={(e) => onPricingChange({ ...pricing, currency: e.target.value })}
             className={field}
           />
-        </label>
-        <label className="flex items-center justify-between gap-3 text-sm">
+        </Label>
+        <Label className="justify-between gap-3 text-sm font-normal">
           {t("cutRate")}
-          <input
+          <Input
             type="number"
             min={0}
             inputMode="decimal"
@@ -86,10 +83,10 @@ export function OptionsPanel({
             onChange={(e) => onPricingChange({ ...pricing, cutRate: numeric(e.target.value) })}
             className={field}
           />
-        </label>
-        <label className="flex items-center justify-between gap-3 text-sm">
+        </Label>
+        <Label className="justify-between gap-3 text-sm font-normal">
           {t("markup")}
-          <input
+          <Input
             type="number"
             min={0}
             inputMode="decimal"
@@ -98,7 +95,7 @@ export function OptionsPanel({
             onChange={(e) => onPricingChange({ ...pricing, markupPct: numeric(e.target.value) })}
             className={field}
           />
-        </label>
+        </Label>
       </fieldset>
     </div>
   )

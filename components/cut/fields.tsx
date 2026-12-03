@@ -1,9 +1,7 @@
 "use client"
 
+import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
-
-const base =
-  "h-8 w-full min-w-0 rounded-md border border-input bg-background px-2 text-base sm:text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 
 export function NumberField({
   value,
@@ -19,14 +17,14 @@ export function NumberField({
   className?: string
 }) {
   return (
-    <input
+    <Input
       type="number"
       inputMode="decimal"
       aria-label={label}
       min={min}
       value={Number.isFinite(value) ? value : ""}
       onChange={(e) => onChange(e.target.value === "" ? NaN : Number(e.target.value))}
-      className={cn(base, "tabular-nums", className)}
+      className={cn("tabular-nums", className)}
     />
   )
 }
@@ -43,13 +41,12 @@ export function TextField({
   placeholder?: string
 }) {
   return (
-    <input
+    <Input
       type="text"
       aria-label={label}
       placeholder={placeholder}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={base}
     />
   )
 }

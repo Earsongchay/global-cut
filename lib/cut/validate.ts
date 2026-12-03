@@ -1,4 +1,5 @@
 import type { MessageKey } from "@/lib/i18n/messages"
+import { expandGroups, validGroupQty } from "./groups"
 import type { Project } from "./types"
 
 /** `message` is an i18n key (see lib/i18n/messages.ts). */
@@ -10,9 +11,11 @@ export function validateProject(input: Project): ValidationIssue[] {
   const issues: ValidationIssue[] = []
   const project: Project = {
     ...input,
+    ...expandGroups(input),
     stock: input.stock.filter((s) => s.enabled !== false),
-    pieces: input.pieces.filter((p) => p.enabled !== false),
   }
+  for (const g of input.groups ?? [])
+    if (g.enabled !== false && !validGroupQty(g)) issues.push({ field: `group:${g.id}`, message: "vGroupQty" })
   if (!(project.settings.kerf >= 0))
     issues.push({ field: "kerf", message: "vKerf" })
 

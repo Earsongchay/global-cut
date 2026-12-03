@@ -128,3 +128,25 @@ describe("validateProject", () => {
     expect(validateProject(project([sheet(100, 100)], [piece("a", 10, 10)]))).toHaveLength(0)
   })
 })
+
+describe("groups", () => {
+  const withGroup = (qty: number): Project => ({
+    ...project([sheet(2000, 1000)], [{ ...piece("side", 500, 300, 2), groupId: "g1" }, piece("loose", 100, 100)]),
+    groups: [{ id: "g1", name: "Tank", qty, enabled: true }],
+  })
+
+  it("multiplies grouped panels by the group quantity", () => {
+    const sol = solve(withGroup(5), { maxIterations: 1 })
+    expect(sol.unplaced).toEqual([])
+    const placed = sol.sheets.flatMap((s) => s.placements)
+    expect(placed).toHaveLength(5 * 2 + 1)
+    expect(placed.map((p) => p.label)).toContain("Tank #5 · side")
+  })
+
+  it("ignores disabled groups and rejects bad quantities", () => {
+    const p = withGroup(3)
+    p.groups![0].enabled = false
+    expect(solve(p, { maxIterations: 1 }).sheets.flatMap((s) => s.placements)).toHaveLength(1)
+    expect(validateProject(withGroup(0)).map((i) => i.message)).toContain("vGroupQty")
+  })
+})

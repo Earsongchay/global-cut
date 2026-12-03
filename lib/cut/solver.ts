@@ -1,3 +1,4 @@
+import { expandGroups } from "./groups"
 import type {
   Cut,
   Piece,
@@ -40,9 +41,8 @@ const EPS = 1e-6
 export function solve(input: Project, options: SolveOptions = {}): Solution {
   // Rows switched off in the UI are ignored.
   const project: Project = {
-    ...input,
+    ...expandGroups(input),
     stock: input.stock.filter((s) => s.enabled !== false),
-    pieces: input.pieces.filter((p) => p.enabled !== false),
   }
   const { timeBudgetMs = 1500, maxIterations = Infinity, seed = 1 } = options
   const kerf = Math.max(0, project.settings.kerf)

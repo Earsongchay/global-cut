@@ -2,6 +2,8 @@
 
 import { BarChart3 } from "lucide-react"
 import { useState } from "react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { defaultPricing, estimateCost, fmtMoney } from "@/lib/cut/cost"
 import { solutionMetrics } from "@/lib/cut/metrics"
 import type { Project, Solution } from "@/lib/cut/types"
@@ -11,7 +13,7 @@ import { useT } from "@/lib/i18n/provider"
 
 const TABS = ["total", "cost", "settings"] as const
 
-export function Card({
+export function PanelCard({
   title,
   icon,
   children,
@@ -21,13 +23,15 @@ export function Card({
   children: React.ReactNode
 }) {
   return (
-    <section className="overflow-hidden rounded-md border bg-card">
-      <h2 className="flex items-center gap-2 bg-slate-200 px-3 py-2 text-sm font-semibold">
-        {icon}
-        {title}
-      </h2>
-      {children}
-    </section>
+    <Card className="gap-0 overflow-hidden py-0">
+      <CardHeader className="bg-muted px-3 py-2">
+        <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+          {icon}
+          {title}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="px-0">{children}</CardContent>
+    </Card>
   )
 }
 
@@ -81,21 +85,15 @@ export function SummaryCard({ solution, project }: { solution: Solution | null; 
         : []
 
   return (
-    <Card title={t("summary")} icon={<BarChart3 className="size-4" />}>
+    <PanelCard title={t("summary")} icon={<BarChart3 className="size-4" />}>
       <div className="p-2">
-        <div role="tablist" className="mb-2 grid grid-cols-3 rounded-md bg-muted p-0.5 text-xs">
-          {TABS.map((tabKey) => (
-            <button
-              key={tabKey}
-              role="tab"
-              aria-selected={tab === tabKey}
-              onClick={() => setTab(tabKey)}
-              className={`rounded py-1.5 font-medium ${tab === tabKey ? "bg-background text-sky-700 shadow-sm" : "text-muted-foreground"}`}
-            >
-              {t(tabKey)}
-            </button>
-          ))}
-        </div>
+        <Tabs value={tab} onValueChange={(v) => setTab(v as (typeof TABS)[number])} className="mb-2">
+          <TabsList className="grid w-full grid-cols-3">
+            {TABS.map((tabKey) => (
+              <TabsTrigger key={tabKey} value={tabKey}>{t(tabKey)}</TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
         {rows.length === 0 ? (
           <p className="p-2 text-sm text-muted-foreground">
             {tab === "cost" && solution ? t("costHint") : t("pressCalculate")}
@@ -111,7 +109,7 @@ export function SummaryCard({ solution, project }: { solution: Solution | null; 
           </dl>
         )}
       </div>
-    </Card>
+    </PanelCard>
   )
 }
 

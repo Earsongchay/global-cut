@@ -1,5 +1,5 @@
 import { defaultPricing } from "./cost"
-import type { Piece, Project, StockSheet } from "./types"
+import type { Group, Piece, Project, StockSheet } from "./types"
 
 const KEY = "global-cut:project:v1"
 
@@ -30,6 +30,14 @@ export const newPiece = (over: Partial<Piece> = {}): Piece => ({
   ...over,
 })
 
+export const newGroup = (over: Partial<Group> = {}): Group => ({
+  id: newId(),
+  name: "Group",
+  qty: 1,
+  enabled: true,
+  ...over,
+})
+
 export const defaultProject = (): Project => ({
   version: 1,
   stock: [newStock()],
@@ -46,6 +54,7 @@ export function parseProject(text: string): Project {
     version: 1,
     stock: raw.stock.map((s: Partial<StockSheet>) => newStock({ ...s, trim: { ...emptyTrim, ...s.trim } })),
     pieces: raw.pieces.map((p: Partial<Piece>) => newPiece(p)),
+    groups: Array.isArray(raw.groups) ? raw.groups.map((g: Partial<Group>) => newGroup(g)) : [],
     settings: { kerf: 3, allowRotation: true, ...raw.settings },
     pricing: { ...defaultPricing, ...raw.pricing },
   }

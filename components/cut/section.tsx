@@ -1,5 +1,8 @@
 import { ChevronDown } from "lucide-react"
 import type { ReactNode } from "react"
+import { Badge } from "@/components/ui/badge"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { cn } from "@/lib/utils"
 
 export function Section({
   title,
@@ -17,14 +20,14 @@ export function Section({
   className?: string
 }) {
   return (
-    <details open={defaultOpen} className={`group border-b ${className}`}>
-      <summary className="flex cursor-pointer list-none items-center gap-2 bg-slate-200 px-3 py-2 text-sm font-semibold select-none [&::-webkit-details-marker]:hidden">
+    <Collapsible defaultOpen={defaultOpen} className={cn("group border-b", className)}>
+      <CollapsibleTrigger className="flex w-full cursor-pointer items-center gap-2 bg-muted px-3 py-2 text-left text-sm font-semibold select-none">
         {icon}
         <span>{title}</span>
-        {count !== undefined && <span className="font-normal text-muted-foreground">({count})</span>}
-        <ChevronDown className="ml-auto size-4 transition-transform group-not-open:-rotate-90" />
-      </summary>
-      {children}
-    </details>
+        {count !== undefined && <Badge variant="secondary">{count}</Badge>}
+        <ChevronDown className="ml-auto size-4 transition-transform -rotate-90 group-data-[open]:rotate-0" />
+      </CollapsibleTrigger>
+      <CollapsibleContent>{children}</CollapsibleContent>
+    </Collapsible>
   )
 }
