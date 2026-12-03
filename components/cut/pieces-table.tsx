@@ -1,0 +1,53 @@
+"use client"
+
+import { Plus } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { newId, newPiece } from "@/lib/cut/storage"
+import type { Piece } from "@/lib/cut/types"
+import { useT } from "@/lib/i18n/provider"
+import { Cell, Header, RowTools, num } from "./rows"
+
+export function PiecesTable({
+  pieces,
+  onChange,
+}: {
+  pieces: Piece[]
+  onChange: (p: Piece[]) => void
+}) {
+  const { t } = useT()
+  const update = (id: string, patch: Partial<Piece>) =>
+    onChange(pieces.map((p) => (p.id === id ? { ...p, ...patch } : p)))
+  const duplicate = (p: Piece) => {
+    const i = pieces.indexOf(p)
+    onChange([...pieces.slice(0, i + 1), { ...p, id: newId() }, ...pieces.slice(i + 1)])
+  }
+
+  return (
+    <div>
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3.5rem_minmax(0,0.8fr)_6.5rem] border-t border-l">
+        <Header cols={[t("width"), t("height"), t("qty"), t("label"), ""]} />
+        {pieces.map((p, i) => (
+          <div key={p.id} className={`col-span-full grid grid-cols-subgrid ${p.enabled ? "" : "opacity-50"}`}>
+            <Cell label={t("pieceWidth", { n: i + 1 })} value={p.width} onChange={(v) => update(p.id, { width: num(v) })} />
+            <Cell label={t("pieceHeight", { n: i + 1 })} value={p.height} onChange={(v) => update(p.id, { height: num(v) })} />
+            <Cell label={t("pieceQty", { n: i + 1 })} value={p.qty} onChange={(v) => update(p.id, { qty: num(v) })} />
+            <Cell text label={t("pieceLabel", { n: i + 1 })} value={p.label} onChange={(label) => update(p.id, { label })} />
+            <RowTools
+              name={t("piece", { n: i + 1 })}
+              enabled={p.enabled}
+              onEnabled={(enabled) => update(p.id, { enabled })}
+              onSwap={() => update(p.id, { width: p.height, height: p.width })}
+              onDuplicate={() => duplicate(p)}
+              onRemove={() => onChange(pieces.filter((x) => x.id !== p.id))}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="p-2">
+        <Button size="sm" variant="outline" onClick={() => onChange([...pieces, newPiece({ label: "" })])}>
+          <Plus /> {t("addPanel")}
+        </Button>
+      </div>
+    </div>
+  )
+}
