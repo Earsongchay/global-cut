@@ -86,6 +86,7 @@ export function SheetCanvas({
     <svg
       viewBox={`${-pad} ${-pad} ${W + pad * 2} ${H + pad * 2}`}
       role="img"
+      data-sheet-svg
       aria-label={t("layoutAria", { n: index + 1, w: fmt(W), h: fmt(H) })}
       style={{ width: `${view.zoom * 100}%` }}
       className="block max-w-none select-none"

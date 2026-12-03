@@ -1,10 +1,10 @@
 "use client"
 
-import { Download, Layers, LayoutGrid, MoreVertical, Play, Settings2, SquareStack } from "lucide-react"
+import { Download, Image as ImageIcon, Layers, LayoutGrid, MoreVertical, Play, Settings2, SquareStack } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { useOptimizer } from "@/hooks/use-optimizer"
-import { cutListCsv, download, projectToJson, sheetSvg } from "@/lib/cut/export"
+import { cutListCsv, download, projectToJson, sheetPng, sheetSvg } from "@/lib/cut/export"
 import { fmt, sheetMetrics } from "@/lib/cut/metrics"
 import { defaultProject, loadProject, parseProject, saveProject } from "@/lib/cut/storage"
 import type { Project } from "@/lib/cut/types"
@@ -22,6 +22,7 @@ export function OptimizerApp() {
   const { t, lang, setLang } = useT()
   const [project, setProject] = useState<Project>(() => loadProject() ?? defaultProject())
   const [notice, setNotice] = useState<string | null>(null)
+  const [pngBusy, setPngBusy] = useState(false)
   const [sheetIndex, setSheetIndex] = useState(0)
   const [step, setStep] = useState<number | null>(null)
   const [view, setView] = useState<ViewOptions>(defaultView)
@@ -48,6 +49,20 @@ export function OptimizerApp() {
       setNotice(e instanceof Error ? e.message : "errReadFile")
     }
   }
+  const [preview, setPreview] = useState<{ url: string; name: string } | null>(null)
+  const closePreview = () => {
+    if (preview) URL.revokeObjectURL(preview.url)
+    setPreview(null)
+  }
+  const showPng = () => {
+    const svg = document.querySelector<SVGSVGElement>("svg[data-sheet-svg]")
+    if (!svg || pngBusy) return
+    setPngBusy(true)
+    sheetPng(svg)
+      .then((b) => setPreview({ url: URL.createObjectURL(b), name: `sheet-${idx + 1}.png` }))
+      .catch(() => setNotice("pngFailed"))
+      .finally(() => setPngBusy(false))
+  }
   const closeMenu = () => menuRef.current?.removeAttribute("open")
   const calculate = () => {
     setStep(null)
@@ -73,11 +88,11 @@ export function OptimizerApp() {
           </Button>
         )}
         <Button
-          variant="outline"
-          className="border-slate-600 bg-transparent text-white hover:bg-slate-700"
-          onClick={() => download("project.json", projectToJson(project), "application/json")}
+          className="bg-sky-500 font-semibold text-white ring-2 ring-sky-300 hover:bg-sky-600"
+          disabled={!sheet || pngBusy}
+          onClick={showPng}
         >
-          <Download /> <span className="max-sm:sr-only">{t("save")}</span>
+          <ImageIcon /> <span className="max-sm:sr-only">{pngBusy ? t("pngSaving") : t("exportPng")}</span>
         </Button>
         <details ref={menuRef} className="relative">
           <summary aria-label={t("moreActions")} className="flex size-8 cursor-pointer list-none items-center justify-center rounded-lg hover:bg-slate-700 [&::-webkit-details-marker]:hidden">
@@ -87,6 +102,7 @@ export function OptimizerApp() {
             <MenuItem onClick={() => { closeMenu(); fileRef.current?.click() }}>{t("loadFile")}</MenuItem>
             <MenuItem disabled={!solution} onClick={() => { closeMenu(); if (solution) download("cut-list.csv", cutListCsv(solution), "text/csv") }}>{t("exportCsv")}</MenuItem>
             <MenuItem disabled={!sheet} onClick={() => { closeMenu(); if (solution) download(`sheet-${idx + 1}.svg`, sheetSvg(solution, idx), "image/svg+xml") }}>{t("exportSvg")}</MenuItem>
+            <MenuItem onClick={() => { closeMenu(); download("project.json", projectToJson(project), "application/json") }}>{t("save")}</MenuItem>
             <MenuItem disabled={!solution} onClick={() => { closeMenu(); window.print() }}>{t("print")}</MenuItem>
             <MenuItem onClick={() => { closeMenu(); if (confirm(t("resetConfirm"))) { setProject(defaultProject()); setNotice(null) } }}>{t("resetData")}</MenuItem>
           </div>
@@ -173,6 +189,18 @@ export function OptimizerApp() {
           />
         </aside>
       </div>
+      {preview && (
+        <div role="dialog" aria-modal="true" aria-label={t("exportPng")} className="fixed inset-0 z-50 flex flex-col gap-3 bg-black/70 p-3 print:hidden" onClick={closePreview}>
+          <div className="flex justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+            <a href={preview.url} download={preview.name} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-sky-500 px-3 text-sm font-semibold text-white hover:bg-sky-600">
+              <Download className="size-4" /> {t("exportPng")}
+            </a>
+            <Button variant="outline" className="bg-white" onClick={closePreview}>{t("close")}</Button>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={preview.url} alt={preview.name} className="min-h-0 flex-1 rounded bg-white object-contain" onClick={(e) => e.stopPropagation()} />
+        </div>
+      )}
     </div>
   )
 }
