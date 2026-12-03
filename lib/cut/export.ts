@@ -1,4 +1,5 @@
-import { fmt } from "./metrics"
+import type { MessageKey } from "@/lib/i18n/messages"
+import { fmtLen, type Unit } from "./units"
 import type { Project, Solution } from "./types"
 
 export function download(name: string, content: string, type: string) {
@@ -14,8 +15,9 @@ export const projectToJson = (p: Project) => JSON.stringify(p, null, 2)
 
 const csvCell = (v: string | number | boolean) => `"${String(v).replace(/"/g, '""')}"`
 
-export function cutListCsv(solution: Solution): string {
-  const rows = [["sheet", "stock", "piece", "copy", "x", "y", "width", "height", "rotated"]]
+export function cutListCsv(solution: Solution, unit: Unit = "mm"): string {
+  const fmt = (mm: number) => fmtLen(mm, unit)
+  const rows = [["sheet", "stock", "piece", "copy", `x (${unit})`, `y (${unit})`, `width (${unit})`, `height (${unit})`, "rotated"]]
   solution.sheets.forEach((s, i) =>
     s.placements.forEach((p) =>
       rows.push([String(i + 1), s.label, p.label, String(p.copy), fmt(p.x), fmt(p.y), fmt(p.width), fmt(p.height), String(p.rotated)])
@@ -24,8 +26,15 @@ export function cutListCsv(solution: Solution): string {
   return rows.map((r) => r.map(csvCell).join(",")).join("\n")
 }
 
-export function sheetSvg(solution: Solution, index: number): string {
+type Translate = (key: MessageKey, params?: Record<string, string | number>) => string
+
+const UNIT_KEYS: Record<Unit, MessageKey> = { m: "unitM", cm: "unitCm", mm: "unitMm", in: "unitIn" }
+const FONT = "Arial, Helvetica, 'Noto Sans Khmer', sans-serif"
+
+export function sheetSvg(solution: Solution, index: number, unit: Unit, t: Translate): string {
+  const fmt = (mm: number) => fmtLen(mm, unit)
   const s = solution.sheets[index]
+  const unitName = t(UNIT_KEYS[unit])
   const f = Math.max(s.width, s.height) / 55
   const pad = f * 3
   const head = f * 3
@@ -33,7 +42,7 @@ export function sheetSvg(solution: Solution, index: number): string {
   const H = s.height + pad * 2 + head
   const rects = s.placements
     .map((p) => {
-      const text = `${p.label ? p.label + " " : ""}${fmt(p.width)}×${fmt(p.height)}`
+      const text = `${p.label ? p.label + " " : ""}${fmt(p.width)}×${fmt(p.height)} ${unitName}`
       const rot = p.height > p.width * 1.6
       const along = rot ? p.height : p.width
       const across = rot ? p.width : p.height
@@ -42,17 +51,17 @@ export function sheetSvg(solution: Solution, index: number): string {
       const cy = p.y + p.height / 2
       return (
         `<rect x="${p.x}" y="${p.y}" width="${p.width}" height="${p.height}" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="${f / 12}"/>` +
-        `<text x="${cx}" y="${cy}" font-size="${fs}" font-family="Arial, Helvetica, sans-serif" fill="#0f172a" text-anchor="middle" dominant-baseline="middle"${
+        `<text x="${cx}" y="${cy}" font-size="${fs}" font-family="${FONT}" fill="#0f172a" text-anchor="middle" dominant-baseline="middle"${
           rot ? ` transform="rotate(-90 ${cx} ${cy})"` : ""
         }>${esc(text)}</text>`
       )
     })
     .join("")
-  const title = `Sheet ${index + 1} of ${solution.sheets.length} — ${fmt(s.width)}×${fmt(s.height)}`
+  const title = t("sheetTitle", { n: index + 1, total: solution.sheets.length, w: fmt(s.width), h: fmt(s.height), unit: unitName })
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">` +
     `<rect width="${W}" height="${H}" fill="#ffffff"/>` +
-    `<text x="${pad}" y="${pad * 0.4 + head / 2}" font-size="${f * 1.6}" font-weight="bold" font-family="Arial, Helvetica, sans-serif" fill="#0f172a" dominant-baseline="middle">${esc(title)}</text>` +
+    `<text x="${pad}" y="${pad * 0.4 + head / 2}" font-size="${f * 1.6}" font-weight="bold" font-family="${FONT}" fill="#0f172a" dominant-baseline="middle">${esc(title)}</text>` +
     `<g transform="translate(${pad} ${pad + head})"><rect width="${s.width}" height="${s.height}" fill="#f1f5f9" stroke="#334155" stroke-width="${f / 8}"/>${rects}</g>` +
     `</svg>`
   )
@@ -69,7 +78,7 @@ export async function sheetPng(svgEl: SVGSVGElement, target = 2400): Promise<Blo
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg")
   clone.setAttribute("width", String(w))
   clone.setAttribute("height", String(h))
-  clone.setAttribute("font-family", "Arial, Helvetica, sans-serif")
+  clone.setAttribute("font-family", FONT)
   const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect")
   bg.setAttribute("x", String(x))
   bg.setAttribute("y", String(y))

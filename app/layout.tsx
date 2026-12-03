@@ -2,6 +2,7 @@ import { Geist, Geist_Mono, Noto_Sans_Khmer } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
+import { UnitProvider } from "@/lib/cut/unit-provider"
 import { I18nProvider } from "@/lib/i18n/provider"
 import { cn } from "@/lib/utils";
 
@@ -27,7 +28,9 @@ export default function RootLayout({
     >
       <body>
         <ThemeProvider>
-          <I18nProvider>{children}</I18nProvider>
+          <I18nProvider>
+            <UnitProvider>{children}</UnitProvider>
+          </I18nProvider>
         </ThemeProvider>
       </body>
     </html>

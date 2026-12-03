@@ -4,6 +4,7 @@ import { Play, Scissors } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cutRows } from "@/lib/cut/sequence"
 import type { SheetResult } from "@/lib/cut/types"
+import { useUnit } from "@/lib/cut/unit-provider"
 import { useT } from "@/lib/i18n/provider"
 import { Card } from "./summary-card"
 
@@ -21,7 +22,8 @@ export function CutSequenceCard({
   onStep: (s: number | null) => void
 }) {
   const { t } = useT()
-  const rows = sheet ? cutRows(sheet, kerf, t("surplus")) : []
+  const { fmt, unitName } = useUnit()
+  const rows = sheet ? cutRows(sheet, kerf, t("surplus"), fmt, unitName) : []
   return (
     <Card title={t("cutSequence")} icon={<Scissors className="size-4" />}>
       <div className="flex flex-wrap items-center justify-between gap-2 p-3">

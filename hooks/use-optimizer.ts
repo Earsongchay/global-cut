@@ -14,6 +14,10 @@ export type OptimizerState = {
   cancel: () => void
 }
 
+/** Everything the solver reads; prices are left out so editing them doesn't mark the result stale. */
+const layoutKey = (p: Project) =>
+  JSON.stringify({ stock: p.stock.map((s) => ({ ...s, price: undefined })), pieces: p.pieces, settings: p.settings })
+
 export function useOptimizer(project: Project, timeBudgetMs = 2000): OptimizerState {
   const [solution, setSolution] = useState<Solution | null>(null)
   const [calcKey, setCalcKey] = useState<string | null>(null)
@@ -22,7 +26,7 @@ export function useOptimizer(project: Project, timeBudgetMs = 2000): OptimizerSt
   const [error, setError] = useState<string | null>(null)
   const worker = useRef<Worker | null>(null)
 
-  const key = JSON.stringify(project)
+  const key = layoutKey(project)
 
   const cancel = useCallback(() => {
     worker.current?.terminate()

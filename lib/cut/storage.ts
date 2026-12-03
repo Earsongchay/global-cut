@@ -1,3 +1,4 @@
+import { defaultPricing } from "./cost"
 import type { Piece, Project, StockSheet } from "./types"
 
 const KEY = "global-cut:project:v1"
@@ -14,6 +15,7 @@ export const newStock = (over: Partial<StockSheet> = {}): StockSheet => ({
   qty: 1,
   enabled: true,
   trim: { ...emptyTrim },
+  price: 0,
   ...over,
 })
 
@@ -33,6 +35,7 @@ export const defaultProject = (): Project => ({
   stock: [newStock()],
   pieces: [newPiece({ label: "A", qty: 4 })],
   settings: { kerf: 3, allowRotation: true },
+  pricing: { ...defaultPricing },
 })
 
 export function parseProject(text: string): Project {
@@ -44,6 +47,7 @@ export function parseProject(text: string): Project {
     stock: raw.stock.map((s: Partial<StockSheet>) => newStock({ ...s, trim: { ...emptyTrim, ...s.trim } })),
     pieces: raw.pieces.map((p: Partial<Piece>) => newPiece(p)),
     settings: { kerf: 3, allowRotation: true, ...raw.settings },
+    pricing: { ...defaultPricing, ...raw.pricing },
   }
 }
 

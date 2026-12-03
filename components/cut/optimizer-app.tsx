@@ -5,9 +5,11 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { useOptimizer } from "@/hooks/use-optimizer"
 import { cutListCsv, download, projectToJson, sheetPng, sheetSvg } from "@/lib/cut/export"
-import { fmt, sheetMetrics } from "@/lib/cut/metrics"
+import { sheetMetrics } from "@/lib/cut/metrics"
 import { defaultProject, loadProject, parseProject, saveProject } from "@/lib/cut/storage"
 import type { Project } from "@/lib/cut/types"
+import { useUnit } from "@/lib/cut/unit-provider"
+import { UNITS } from "@/lib/cut/units"
 import { validateProject } from "@/lib/cut/validate"
 import { useT } from "@/lib/i18n/provider"
 import { CutSequenceCard } from "./cut-sequence-card"
@@ -20,6 +22,7 @@ import { SummaryCard } from "./summary-card"
 
 export function OptimizerApp() {
   const { t, lang, setLang } = useT()
+  const { unit, unitName, setUnit, fmt, label: unitLabel } = useUnit()
   const [project, setProject] = useState<Project>(() => loadProject() ?? defaultProject())
   const [notice, setNotice] = useState<string | null>(null)
   const [pngBusy, setPngBusy] = useState(false)
@@ -100,13 +103,21 @@ export function OptimizerApp() {
           </summary>
           <div className="absolute right-0 z-20 mt-1 flex w-44 max-w-[calc(100vw-1rem)]flex-col rounded-md border bg-popover p-1 text-sm text-popover-foreground shadow-lg">
             <MenuItem onClick={() => { closeMenu(); fileRef.current?.click() }}>{t("loadFile")}</MenuItem>
-            <MenuItem disabled={!solution} onClick={() => { closeMenu(); if (solution) download("cut-list.csv", cutListCsv(solution), "text/csv") }}>{t("exportCsv")}</MenuItem>
-            <MenuItem disabled={!sheet} onClick={() => { closeMenu(); if (solution) download(`sheet-${idx + 1}.svg`, sheetSvg(solution, idx), "image/svg+xml") }}>{t("exportSvg")}</MenuItem>
+            <MenuItem disabled={!solution} onClick={() => { closeMenu(); if (solution) download("cut-list.csv", cutListCsv(solution, unit), "text/csv") }}>{t("exportCsv")}</MenuItem>
+            <MenuItem disabled={!sheet} onClick={() => { closeMenu(); if (solution) download(`sheet-${idx + 1}.svg`, sheetSvg(solution, idx, unit, t), "image/svg+xml") }}>{t("exportSvg")}</MenuItem>
             <MenuItem onClick={() => { closeMenu(); download("project.json", projectToJson(project), "application/json") }}>{t("save")}</MenuItem>
             <MenuItem disabled={!solution} onClick={() => { closeMenu(); window.print() }}>{t("print")}</MenuItem>
             <MenuItem onClick={() => { closeMenu(); if (confirm(t("resetConfirm"))) { setProject(defaultProject()); setNotice(null) } }}>{t("resetData")}</MenuItem>
           </div>
         </details>
+        <div role="group" aria-label={t("unit")} className="flex overflow-hidden rounded-lg border border-slate-600 text-xs">
+          {UNITS.map((u) => (
+            <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)}
+              className={`px-2.5 py-1.5 sm:px-2 sm:py-1 ${unit === u ? "bg-slate-600 font-semibold" : "hover:bg-slate-700"}`}>
+              {unitLabel(u)}
+            </button>
+          ))}
+        </div>
         <div role="group" aria-label={t("language")} className="flex overflow-hidden rounded-lg border border-slate-600 text-xs">
           {(["en", "km"] as const).map((l) => (
             <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}
@@ -128,7 +139,12 @@ export function OptimizerApp() {
             <StockTable stock={project.stock} onChange={(stock) => setProject({ ...project, stock })} />
           </Section>
           <Section title={t("options")} icon={<Settings2 className="size-4" />}>
-            <OptionsPanel settings={project.settings} onChange={(settings) => setProject({ ...project, settings })} />
+            <OptionsPanel
+              settings={project.settings}
+              onChange={(settings) => setProject({ ...project, settings })}
+              pricing={project.pricing}
+              onPricingChange={(pricing) => setProject({ ...project, pricing })}
+            />
           </Section>
           {issues.length > 0 && (
             <ul role="alert" className="list-disc p-3 pl-7 text-sm text-destructive">
@@ -150,7 +166,7 @@ export function OptimizerApp() {
               <ul className="list-disc pl-5">
                 {solution.unplaced.map((u) => (
                   <li key={u.pieceId + u.reason}>
-                    {u.count} × {u.label || t("panelDefault")} {fmt(u.width)}×{fmt(u.height)} —{" "}
+                    {u.count} × {u.label || t("panelDefault")} {fmt(u.width)}×{fmt(u.height)} {unitName} —{" "}
                     {u.reason === "too-large" ? t("tooLarge") : t("notEnoughStock")}
                   </li>
                 ))}
@@ -163,13 +179,13 @@ export function OptimizerApp() {
               <span className="tabular-nums">{t("sheetOf", { n: idx + 1, total: sheets.length })}</span>
               <Button size="sm" variant="outline" disabled={idx >= sheets.length - 1} onClick={() => { setSheetIndex(idx + 1); setStep(null) }}>{t("next")}</Button>
               <span className="text-muted-foreground">
-                {fmt(sheet.width)}×{fmt(sheet.height)} · {t("waste", { pct: fmt(sheetMetrics(sheet).wastePct) })}
+                {fmt(sheet.width)}×{fmt(sheet.height)} {unitName} · {t("waste", { pct: fmt(sheetMetrics(sheet).wastePct) })}
               </span>
             </div>
           )}
           <div className="min-h-0 flex-1 overflow-auto bg-background p-3">
             {sheet ? (
-              <SheetCanvas sheet={sheet} index={idx} view={view} step={step} pieceOrder={pieceOrder} />
+              <SheetCanvas sheet={sheet} index={idx} total={sheets.length} view={view} step={step} pieceOrder={pieceOrder} />
             ) : (
               <p className="m-auto p-6 text-center text-sm text-muted-foreground">
                 {t("addPanelsHint")} <strong>{t("calculate")}</strong>.

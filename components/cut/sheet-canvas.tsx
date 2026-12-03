@@ -3,8 +3,8 @@
 import { Maximize, Palette, Ruler, Scissors, Tag, ZoomIn, ZoomOut } from "lucide-react"
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
-import { fmt } from "@/lib/cut/metrics"
 import type { SheetResult } from "@/lib/cut/types"
+import { useUnit } from "@/lib/cut/unit-provider"
 import { useT } from "@/lib/i18n/provider"
 
 const COLORS = ["#f1ead0", "#e8d9e3", "#d5e8dc", "#d6e2f3", "#f3dcd2", "#e3dcf3", "#d2eef0", "#f0e0b8"]
@@ -62,17 +62,20 @@ export function CanvasToolbar({
 export function SheetCanvas({
   sheet,
   index,
+  total,
   view,
   step,
   pieceOrder,
 }: {
   sheet: SheetResult
   index: number
+  total: number
   view: ViewOptions
   step: number | null
   pieceOrder: string[]
 }) {
   const { t } = useT()
+  const { fmt, unitName } = useUnit()
   const { width: W, height: H } = sheet
   const f = Math.max(W, H) / 55
   const pad = f * 3.2
@@ -87,13 +90,13 @@ export function SheetCanvas({
       viewBox={`${-pad} ${-pad} ${W + pad * 2} ${H + pad * 2}`}
       role="img"
       data-sheet-svg
-      aria-label={t("layoutAria", { n: index + 1, w: fmt(W), h: fmt(H) })}
+      aria-label={t("layoutAria", { n: index + 1, w: `${fmt(W)} ${unitName}`, h: `${fmt(H)} ${unitName}` })}
       style={{ width: `${view.zoom * 100}%` }}
       className="block max-w-none select-none"
     >
       <rect width={W} height={H} fill="#f3f4f6" stroke="#475569" strokeWidth={f / 10} />
       {sheet.placements.map((p, k) => {
-        const text = `${p.label ? p.label + " " : ""}${fmt(p.width)}×${fmt(p.height)}`
+        const text = `${p.label ? p.label + " " : ""}${fmt(p.width)}×${fmt(p.height)} ${unitName}`
         const fs = fit(p.width, p.height, text)
         const rot = p.height > p.width * 1.6
         return (
@@ -148,18 +151,22 @@ export function SheetCanvas({
         <ActiveCut cut={sheet.cuts[step]} f={f} />
       )}
 
+      <text x={0} y={H + f * 2.8} fontSize={f} fontWeight="bold" fill="#334155">
+        {t("sheetTitle", { n: index + 1, total, w: fmt(W), h: fmt(H), unit: unitName })}
+      </text>
+
       {view.dims && (
         <g fill="#64748b" fontSize={f * 0.9} textAnchor="middle">
           {top.map((p, k) => (
-            <text key={`t${k}`} x={p.x + p.width / 2} y={-f * 0.5}>{fmt(p.width)}</text>
+            <text key={`t${k}`} x={p.x + p.width / 2} y={-f * 0.5}>{fmt(p.width)} {unitName}</text>
           ))}
           {left.map((p, k) => (
             <text key={`l${k}`} transform={`translate(${-f * 0.5} ${p.y + p.height / 2}) rotate(-90)`}>
-              {fmt(p.height)}
+              {fmt(p.height)} {unitName}
             </text>
           ))}
-          <text x={W / 2} y={H + f * 1.6} fill="#dc2626">{fmt(W)}</text>
-          <text transform={`translate(${W + f * 1.6} ${H / 2}) rotate(-90)`} fill="#dc2626">{fmt(H)}</text>
+          <text x={W / 2} y={H + f * 1.6} fill="#dc2626">{fmt(W)} {unitName}</text>
+          <text transform={`translate(${W + f * 1.6} ${H / 2}) rotate(-90)`} fill="#dc2626">{fmt(H)} {unitName}</text>
         </g>
       )}
     </svg>

@@ -1,4 +1,4 @@
-import { fmt } from "./metrics"
+import { fmt as defaultFmt } from "./metrics"
 import type { Rect, SheetResult } from "./types"
 
 export type CutRow = {
@@ -16,7 +16,8 @@ const same = (a: Rect, b: Rect) =>
   Math.abs(a.height - b.height) < EPS
 
 /** Ordered cut table for one sheet: which panel is cut, where, and what each side becomes. */
-export function cutRows(sheet: SheetResult, kerf: number, surplusLabel = "surplus"): CutRow[] {
+export function cutRows(sheet: SheetResult, kerf: number, surplusLabel = "surplus", fmt: (mm: number) => string = defaultFmt, unit = ""): CutRow[] {
+  const u = unit ? ` ${unit}` : ""
   return sheet.cuts.map((c, index) => {
     const r = c.region
     const parts: Rect[] =
@@ -30,15 +31,15 @@ export function cutRows(sheet: SheetResult, kerf: number, surplusLabel = "surplu
             { x: r.x + c.offset + kerf, y: r.y, width: r.width - c.offset - kerf, height: r.height },
           ]
     const results = parts.map((part) => {
-      const size = `${fmt(part.width)}×${fmt(part.height)}`
+      const size = `${fmt(part.width)}×${fmt(part.height)}${u}`
       if (sheet.placements.some((p) => same(p, part))) return size
       if (sheet.offcuts.some((o) => same(o, part))) return `${surplusLabel} ${size}`
       return "-"
     })
     return {
       index,
-      panel: `${fmt(r.width)}×${fmt(r.height)}`,
-      cut: `${c.direction === "h" ? "y" : "x"}=${fmt(c.offset)}`,
+      panel: `${fmt(r.width)}×${fmt(r.height)}${u}`,
+      cut: `${c.direction === "h" ? "y" : "x"}=${fmt(c.offset)}${u}`,
       results,
     }
   })

@@ -13,6 +13,8 @@ export type StockSheet = {
   qty: number
   enabled: boolean
   trim: Trim
+  /** Cost of one sheet; only used for the cost estimate. */
+  price?: number
 }
 
 export type Piece = {
@@ -32,11 +34,21 @@ export type Settings = {
   allowRotation: boolean
 }
 
+export type Pricing = {
+  /** Symbol or code shown before amounts, e.g. "$". */
+  currency: string
+  /** Cost per metre of cut line. */
+  cutRate: number
+  /** Percentage added on top of material + cutting. */
+  markupPct: number
+}
+
 export type Project = {
   version: 1
   stock: StockSheet[]
   pieces: Piece[]
   settings: Settings
+  pricing?: Pricing
 }
 
 export type Rect = { x: number; y: number; width: number; height: number }
