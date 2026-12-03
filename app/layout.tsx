@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono, Noto_Sans_Khmer } from "next/font/google"
+import { Geist, Geist_Mono, Kantumruy_Pro } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'})
 
-const fontKhmer = Noto_Sans_Khmer({ subsets: ["khmer"], variable: "--font-khmer" })
+const fontKhmer = Kantumruy_Pro({ subsets: ["khmer", "latin"], variable: "--font-khmer" })
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
