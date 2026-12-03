@@ -57,7 +57,7 @@ export function OptimizerApp() {
 
   return (
     <div className="flex min-h-svh flex-col md:h-svh">
-      <header className="flex items-center gap-2 bg-slate-900 px-3 py-2 text-white print:hidden">
+      <header className="flex flex-wrap items-center gap-2 bg-slate-900 px-3 py-2 text-white print:hidden">
         <LayoutGrid className="size-5" aria-hidden />
         <h1 className="mr-auto text-base font-semibold">{t("appTitle")} <span className="hidden font-normal text-slate-400 sm:inline">{t("appSubtitle")}</span></h1>
         <Button
@@ -65,7 +65,7 @@ export function OptimizerApp() {
           onClick={calculate}
           disabled={issues.length > 0 || opt.running}
         >
-          <Play /> {opt.running ? t("calculating", { pct: Math.round(opt.progress * 100) }) : t("calculate")}
+          <Play /> <span className={opt.running ? "" : "max-sm:sr-only"}>{opt.running ? t("calculating", { pct: Math.round(opt.progress * 100) }) : t("calculate")}</span>
         </Button>
         {opt.running && (
           <Button variant="outline" className="border-slate-600 bg-transparent text-white hover:bg-slate-700" onClick={opt.cancel}>
@@ -77,13 +77,13 @@ export function OptimizerApp() {
           className="border-slate-600 bg-transparent text-white hover:bg-slate-700"
           onClick={() => download("project.json", projectToJson(project), "application/json")}
         >
-          <Download /> {t("save")}
+          <Download /> <span className="max-sm:sr-only">{t("save")}</span>
         </Button>
         <details ref={menuRef} className="relative">
           <summary aria-label={t("moreActions")} className="flex size-8 cursor-pointer list-none items-center justify-center rounded-lg hover:bg-slate-700 [&::-webkit-details-marker]:hidden">
             <MoreVertical className="size-5" />
           </summary>
-          <div className="absolute right-0 z-20 mt-1 flex w-44 flex-col rounded-md border bg-popover p-1 text-sm text-popover-foreground shadow-lg">
+          <div className="absolute right-0 z-20 mt-1 flex w-44 max-w-[calc(100vw-1rem)]flex-col rounded-md border bg-popover p-1 text-sm text-popover-foreground shadow-lg">
             <MenuItem onClick={() => { closeMenu(); fileRef.current?.click() }}>{t("loadFile")}</MenuItem>
             <MenuItem disabled={!solution} onClick={() => { closeMenu(); if (solution) download("cut-list.csv", cutListCsv(solution), "text/csv") }}>{t("exportCsv")}</MenuItem>
             <MenuItem disabled={!sheet} onClick={() => { closeMenu(); if (solution) download(`sheet-${idx + 1}.svg`, sheetSvg(solution, idx), "image/svg+xml") }}>{t("exportSvg")}</MenuItem>
@@ -94,7 +94,7 @@ export function OptimizerApp() {
         <div role="group" aria-label={t("language")} className="flex overflow-hidden rounded-lg border border-slate-600 text-xs">
           {(["en", "km"] as const).map((l) => (
             <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}
-              className={`px-2 py-1 ${lang === l ? "bg-slate-600 font-semibold" : "hover:bg-slate-700"}`}>
+              className={`px-2.5 py-1.5 sm:px-2 sm:py-1 ${lang === l ? "bg-slate-600 font-semibold" : "hover:bg-slate-700"}`}>
               {l === "en" ? "EN" : "ខ្មែរ"}
             </button>
           ))}
@@ -142,7 +142,7 @@ export function OptimizerApp() {
             </div>
           )}
           {sheet && (
-            <div className="flex items-center gap-2 border-b px-3 py-1.5 text-sm print:hidden">
+            <div className="flex flex-wrap items-center gap-2 border-b px-3 py-1.5 text-sm print:hidden">
               <Button size="sm" variant="outline" disabled={idx === 0} onClick={() => { setSheetIndex(idx - 1); setStep(null) }}>{t("previous")}</Button>
               <span className="tabular-nums">{t("sheetOf", { n: idx + 1, total: sheets.length })}</span>
               <Button size="sm" variant="outline" disabled={idx >= sheets.length - 1} onClick={() => { setSheetIndex(idx + 1); setStep(null) }}>{t("next")}</Button>

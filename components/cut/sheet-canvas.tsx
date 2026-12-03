@@ -45,7 +45,7 @@ export function CanvasToolbar({
     </Button>
   )
   return (
-    <div role="toolbar" aria-label={t("canvasTools")} className="flex items-center gap-1 border-b px-2 py-1 print:hidden">
+    <div role="toolbar" aria-label={t("canvasTools")} className="flex flex-wrap items-center gap-1 border-b px-2 py-1 print:hidden">
       {tool(t("zoomIn"), <ZoomIn />, () => onChange({ ...view, zoom: Math.min(6, view.zoom * 1.25) }))}
       {tool(t("zoomOut"), <ZoomOut />, () => onChange({ ...view, zoom: Math.max(0.4, view.zoom / 1.25) }))}
       {tool(t("fit"), <Maximize />, () => onChange({ ...view, zoom: 1 }))}

@@ -6,7 +6,7 @@ import { useT } from "@/lib/i18n/provider"
 import { cn } from "@/lib/utils"
 
 const cell =
-  "h-8 w-full min-w-0 border-0 border-r border-b bg-transparent px-2 text-sm tabular-nums outline-none focus:bg-sky-50 focus:ring-1 focus:ring-inset focus:ring-ring"
+  "h-8 w-full min-w-0 border-0 border-r border-b bg-transparent px-2 text-base sm:text-sm tabular-nums outline-none focus:bg-sky-50 focus:ring-1 focus:ring-inset focus:ring-ring"
 
 export function Cell({
   value,
@@ -34,11 +34,11 @@ export function Cell({
 
 export const num = (v: string) => (v === "" ? NaN : Number(v))
 
-export function Header({ cols }: { cols: string[] }) {
+export function Header({ cols, hideOnMobile }: { cols: string[]; hideOnMobile?: number }) {
   return (
     <div className="grid grid-cols-subgrid col-span-full border-b bg-muted/50 text-xs font-semibold">
       {cols.map((c, i) => (
-        <span key={i} className="border-r px-2 py-1.5">{c}</span>
+        <span key={i} className={cn("border-r px-2 py-1.5", i === hideOnMobile && "max-sm:hidden")}>{c}</span>
       ))}
     </div>
   )
@@ -51,7 +51,9 @@ export function RowTools({
   onDuplicate,
   onRemove,
   name,
+  toolsClassName,
 }: {
+  toolsClassName?: string
   enabled: boolean
   onEnabled: (v: boolean) => void
   onSwap?: () => void
@@ -60,9 +62,9 @@ export function RowTools({
   name: string
 }) {
   const { t } = useT()
-  const btn = "size-6"
+  const btn = "size-8 sm:size-6"
   return (
-    <div className="flex items-center gap-0.5 border-b px-1">
+    <div className={cn("flex items-center gap-0.5 border-b px-1", toolsClassName)}>
       <input
         type="checkbox"
         aria-label={t("include", { name })}

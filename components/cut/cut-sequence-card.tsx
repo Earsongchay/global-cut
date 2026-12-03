@@ -24,7 +24,7 @@ export function CutSequenceCard({
   const rows = sheet ? cutRows(sheet, kerf, t("surplus")) : []
   return (
     <Card title={t("cutSequence")} icon={<Scissors className="size-4" />}>
-      <div className="flex items-center justify-between gap-2 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 p-3">
         <div>
           <p className="text-xs font-semibold text-sky-700">{t("guidedCutting")}</p>
           <p className="text-sm font-medium">

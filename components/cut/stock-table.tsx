@@ -24,7 +24,7 @@ export function StockTable({
 
   return (
     <div>
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3.5rem_6.5rem] border-t border-l">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3rem_auto] border-t border-l sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3.5rem_6.5rem]">
         <Header cols={[t("width"), t("height"), t("qty"), ""]} />
         {stock.map((s, i) => (
           <div key={s.id} className={`col-span-full grid grid-cols-subgrid ${s.enabled ? "" : "opacity-50"}`}>
@@ -39,7 +39,7 @@ export function StockTable({
             />
             <details className="col-span-full border-b border-r px-2 py-1 text-xs text-muted-foreground">
               <summary className="cursor-pointer">{t("edgeTrim")}</summary>
-              <div className="mt-1 grid grid-cols-4 gap-1">
+              <div className="mt-1 grid grid-cols-2 gap-1 sm:grid-cols-4">
                 {(["left", "right", "top", "bottom"] as const).map((k) => (
                   <label key={k} className="flex flex-col gap-0.5">
                     {t(TRIM_KEYS[k])}
@@ -49,7 +49,7 @@ export function StockTable({
                       aria-label={t("sheetTrim", { n: i + 1, side: t(TRIM_KEYS[k]) })}
                       value={s.trim[k]}
                       onChange={(e) => trim(s, k, e.target.value)}
-                      className="h-7 rounded border bg-background px-1 text-sm text-foreground"
+                      className="h-8 rounded border bg-background px-1 text-base sm:h-7 sm:text-sm text-foreground"
                     />
                   </label>
                 ))}

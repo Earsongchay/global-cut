@@ -24,15 +24,18 @@ export function PiecesTable({
 
   return (
     <div>
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3.5rem_minmax(0,0.8fr)_6.5rem] border-t border-l">
-        <Header cols={[t("width"), t("height"), t("qty"), t("label"), ""]} />
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3rem_auto] border-t border-l sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3.5rem_minmax(0,0.8fr)_6.5rem]">
+        <Header cols={[t("width"), t("height"), t("qty"), t("label"), ""]} hideOnMobile={3} />
         {pieces.map((p, i) => (
           <div key={p.id} className={`col-span-full grid grid-cols-subgrid ${p.enabled ? "" : "opacity-50"}`}>
             <Cell label={t("pieceWidth", { n: i + 1 })} value={p.width} onChange={(v) => update(p.id, { width: num(v) })} />
             <Cell label={t("pieceHeight", { n: i + 1 })} value={p.height} onChange={(v) => update(p.id, { height: num(v) })} />
             <Cell label={t("pieceQty", { n: i + 1 })} value={p.qty} onChange={(v) => update(p.id, { qty: num(v) })} />
-            <Cell text label={t("pieceLabel", { n: i + 1 })} value={p.label} onChange={(label) => update(p.id, { label })} />
+            <div className="max-sm:order-last max-sm:col-span-full sm:contents">
+              <Cell text label={t("pieceLabel", { n: i + 1 })} value={p.label} onChange={(label) => update(p.id, { label })} />
+            </div>
             <RowTools
+              toolsClassName="max-sm:order-none"
               name={t("piece", { n: i + 1 })}
               enabled={p.enabled}
               onEnabled={(enabled) => update(p.id, { enabled })}

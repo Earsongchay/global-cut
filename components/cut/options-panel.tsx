@@ -44,7 +44,7 @@ export function OptionsPanel({
           aria-label={t("kerfAria")}
           value={Number.isFinite(settings.kerf) ? settings.kerf : ""}
           onChange={(e) => onChange({ ...settings, kerf: e.target.value === "" ? NaN : Number(e.target.value) })}
-          className="h-8 w-20 rounded border bg-background px-2 text-right tabular-nums"
+          className="h-8 w-20 rounded border bg-background px-2 text-right text-base tabular-nums sm:text-sm"
         />
       </label>
       <Switch

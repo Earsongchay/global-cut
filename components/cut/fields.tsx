@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils"
 
 const base =
-  "h-8 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+  "h-8 w-full min-w-0 rounded-md border border-input bg-background px-2 text-base sm:text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 
 export function NumberField({
   value,
